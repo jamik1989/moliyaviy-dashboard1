@@ -15,9 +15,10 @@
           <div class="topbar mb-3">
             <div>
               <h1 class="h4 mb-1">Moliyaviy dashboard</h1>
-              <div class="small text-muted">Tushum, KPI, kategoriyalar va oylik nazorati</div>
+              <div class="small text-muted">Tariflar, tushum, kategoriyalar va oylik nazorati</div>
             </div>
             <div class="topbar-actions">
+              <button id="monitoringBtn" class="btn btn-sm btn-outline-primary">Monitoring</button>
               <button id="settingsBtn" class="btn btn-sm btn-outline-secondary">Sozlamalar</button>
               <button id="addItemBtn" class="btn btn-sm btn-primary">Kategoriya +</button>
               <button id="saveDayBtn" class="btn btn-sm btn-success">Saqlash</button>
@@ -25,73 +26,65 @@
             </div>
           </div>
 
-          <div class="kpi-panel mb-3">
-            <div class="row g-2">
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Kuzatuvchilar kirishi</label>
-                <input type="number" id="followersInput" class="form-control form-control-sm" min="0" step="1" placeholder="2458725">
-              </div>
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Click qilganlar</label>
-                <input type="number" id="clicksInput" class="form-control form-control-sm" min="0" step="1" placeholder="10163">
-              </div>
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Sifatli lid</label>
-                <input type="number" id="qualityLeadInput" class="form-control form-control-sm" min="0" step="1" placeholder="2850">
-              </div>
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Olgan soni</label>
-                <input type="number" id="buyersInput" class="form-control form-control-sm" min="0" step="1" placeholder="64">
-              </div>
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Konversiya %</label>
-                <div id="conversionView" class="form-control form-control-sm bg-light">0%</div>
-              </div>
-              <div class="col-md-2 col-6">
-                <label class="form-label small">Tushum</label>
-                <input type="number" id="topIncomeInput" class="form-control form-control-sm" min="0" step="0.01" placeholder="105856000">
-              </div>
-            </div>
-          </div>
-
           <div class="row g-2 mb-3">
-            <div class="col-md-3">
-              <label class="form-label small">Oy</label>
-              <input type="month" id="selectedMonth" class="form-control form-control-sm">
-            </div>
             <div class="col-md-3">
               <label class="form-label small">Sana</label>
               <input type="date" id="selectedDate" class="form-control form-control-sm">
             </div>
             <div class="col-md-3">
-              <label class="form-label small">Tushum (so'm)</label>
-              <input type="number" id="incomeInput" class="form-control form-control-sm" min="0" step="0.01" placeholder="105856000">
+              <label class="form-label small">Period</label>
+              <select id="selectedPeriod" class="form-select form-select-sm">
+                <option value="day">Kunlik</option>
+                <option value="week">Haftalik</option>
+                <option value="month">Oylik</option>
+              </select>
             </div>
-            <div class="col-md-3">
-              <label class="form-label small">$ kursi</label>
-              <input type="number" id="usdRateInput" class="form-control form-control-sm" min="0" step="0.01" placeholder="12600">
+            <div class="col-md-2">
+              <label class="form-label small">Konversiya %</label>
+              <div id="conversionView" class="form-control form-control-sm bg-light">0%</div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">O‘rtacha chek</label>
+              <div id="avgCheckView" class="form-control form-control-sm bg-light">0 so'm</div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Tushum (so'm)</label>
+              <div id="incomeViewTop" class="form-control form-control-sm bg-light">0 so'm</div>
             </div>
           </div>
 
-          <div class="row g-2 mb-3 stats-row">
-            <div class="col-4">
-              <div class="stat-box">
-                <div class="stat-label">Tushum</div>
-                <div class="stat-value" id="incomeView">0 so'm</div>
+          <div class="kpi-panel mb-3">
+            <div class="row g-2">
+              <div class="col-md-3 col-6">
+                <label class="form-label small">Kuzatuvchilar kirishi</label>
+                <input type="text" id="followersInput" class="form-control form-control-sm money-like" placeholder="0">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small">Click qilganlar</label>
+                <input type="text" id="clicksInput" class="form-control form-control-sm money-like" placeholder="0">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small">Sifatli lid</label>
+                <input type="text" id="qualityLeadInput" class="form-control form-control-sm money-like" placeholder="0">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small">Olgan soni</label>
+                <div id="buyersView" class="form-control form-control-sm bg-light">0</div>
               </div>
             </div>
-            <div class="col-4">
-              <div class="stat-box">
-                <div class="stat-label">Ushlanma</div>
-                <div class="stat-value" id="totalDeductionView">0 so'm</div>
-              </div>
+          </div>
+
+          <div class="tariff-panel mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold">Tariflar bo‘yicha sotuv</div>
+              <div class="small text-muted">Tushum avtomatik hisoblanadi</div>
             </div>
-            <div class="col-4">
-              <div class="stat-box">
-                <div class="stat-label">Qoldiq</div>
-                <div class="stat-value" id="remainingView">0 so'm</div>
-              </div>
-            </div>
+            <div id="tariffSalesContainer" class="d-flex flex-column gap-2"></div>
+          </div>
+
+          <div class="remaining-box mb-3">
+            <div class="remaining-label">Umumiy qolgan summa</div>
+            <div class="remaining-value" id="remainingView">0 so'm</div>
           </div>
 
           <div id="itemsContainer" class="d-flex flex-column gap-2"></div>
@@ -102,19 +95,102 @@
   </div>
 
   <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
         <div class="modal-header">
           <h5 class="modal-title">Sozlamalar</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="fw-semibold">Kategoriyalar foizi</div>
-            <button id="addCategoryInSettingsBtn" class="btn btn-sm btn-primary">Kategoriya +</button>
+          <div class="settings-section mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold">Kategoriyalar</div>
+              <button id="addCategoryInSettingsBtn" class="btn btn-sm btn-primary">Kategoriya +</button>
+            </div>
+            <div id="settingsList" class="d-flex flex-column gap-2"></div>
+            <div id="settingsEmpty" class="empty-state mt-2">Hozircha kategoriya yo‘q.</div>
           </div>
-          <div id="settingsList" class="d-flex flex-column gap-2"></div>
-          <div id="settingsEmpty" class="empty-state mt-2">Hozircha kategoriya yo‘q.</div>
+
+          <div class="settings-section mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold">Tariflar</div>
+              <button id="addTariffBtn" class="btn btn-sm btn-outline-primary">Tarif qo‘shish</button>
+            </div>
+            <div id="tariffSettingsList" class="d-flex flex-column gap-2"></div>
+          </div>
+
+          <div class="settings-section">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold">Hodimlar</div>
+              <button id="addEmployeeSettingBtn" class="btn btn-sm btn-outline-primary">Hodim qo‘shish</button>
+            </div>
+            <div id="employeeSettingsList" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="monitoringModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header">
+          <h5 class="modal-title">Monitoring</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <div class="monitor-card">
+                <div class="monitor-label">Sana / Period</div>
+                <div class="monitor-value" id="monitorDatePeriod">-</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="monitor-card">
+                <div class="monitor-label">Konversiya</div>
+                <div class="monitor-value" id="monitorConversion">0%</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="monitor-card">
+                <div class="monitor-label">O‘rtacha chek</div>
+                <div class="monitor-value" id="monitorAvgCheck">0 so'm</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="monitor-card">
+                <div class="monitor-label">Tushum</div>
+                <div class="monitor-value" id="monitorIncome">0 so'm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="diagram-card">
+                <div class="diagram-title">Premium tushum</div>
+                <div class="diagram-value" id="monitorPremiumValue">0 so'm</div>
+                <div class="progress mt-2">
+                  <div id="monitorPremiumBar" class="progress-bar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="diagram-card">
+                <div class="diagram-title">VIP tushum</div>
+                <div class="diagram-value" id="monitorVipValue">0 so'm</div>
+                <div class="progress mt-2">
+                  <div id="monitorVipBar" class="progress-bar bg-success" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diagram-card">
+            <div class="diagram-title mb-2">Ko‘rsatkichlar diagrammasi</div>
+            <div id="monitorBars" class="monitor-bars"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -133,25 +209,19 @@
           <div id="salarySection" class="d-none">
             <div class="salary-panel mb-3">
               <div class="row g-2">
-                <div class="col-md-3">
+                <div class="col-md-4">
                   <div class="salary-stat">
-                    <div class="salary-stat-label">Oy</div>
+                    <div class="salary-stat-label">Period</div>
                     <div class="salary-stat-value" id="salaryMonthView">-</div>
                   </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                   <div class="salary-stat">
                     <div class="salary-stat-label">Oylik fondi</div>
                     <div class="salary-stat-value" id="salaryFundView">0 so'm</div>
                   </div>
                 </div>
-                <div class="col-md-3">
-                  <div class="salary-stat">
-                    <div class="salary-stat-label">Jami bajarilgan</div>
-                    <div class="salary-stat-value" id="totalDoneView">0</div>
-                  </div>
-                </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                   <div class="salary-stat">
                     <div class="salary-stat-label">1 vazifa narxi</div>
                     <div class="salary-stat-value" id="taskPriceView">0 so'm</div>
@@ -160,11 +230,16 @@
               </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <div class="fw-semibold">Oylik hodimlar bo‘limi</div>
-              <div class="d-flex gap-2 flex-wrap">
-                <button id="addEmployeeBtn" class="btn btn-sm btn-success">Hodim qo‘shish</button>
-                <button id="vedomostBtn" class="btn btn-sm btn-outline-primary">Vedomost</button>
+            <div class="employee-add-panel mb-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-8">
+                  <label class="form-label small">Hodim tanlang</label>
+                  <select id="employeeSelectForSalary" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                  <button id="addEmployeeBtn" class="btn btn-sm btn-success flex-fill">Hodim qo‘shish</button>
+                  <button id="vedomostBtn" class="btn btn-sm btn-outline-primary flex-fill">Vedomost</button>
+                </div>
               </div>
             </div>
 
@@ -195,7 +270,7 @@
   </div>
 
   <div class="modal fade" id="vedomostModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
         <div class="modal-header">
           <h5 class="modal-title">Vedomost</h5>
@@ -208,25 +283,19 @@
           </div>
 
           <div class="row g-2 mb-3">
-            <div class="col-md-3">
+            <div class="col-md-4">
               <div class="salary-stat">
-                <div class="salary-stat-label">Oy</div>
+                <div class="salary-stat-label">Period</div>
                 <div class="salary-stat-value" id="vedomostMonthView">-</div>
               </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
               <div class="salary-stat">
                 <div class="salary-stat-label">Oylik fondi</div>
                 <div class="salary-stat-value" id="vedomostFundView">0 so'm</div>
               </div>
             </div>
-            <div class="col-md-3">
-              <div class="salary-stat">
-                <div class="salary-stat-label">Jami avans</div>
-                <div class="salary-stat-value" id="vedomostAdvanceView">0 so'm</div>
-              </div>
-            </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
               <div class="salary-stat">
                 <div class="salary-stat-label">Jami qolgan</div>
                 <div class="salary-stat-value" id="vedomostRemainingView">0 so'm</div>
@@ -240,11 +309,13 @@
                 <tr>
                   <th>#</th>
                   <th>Hodim</th>
+                  <th>Lavozim</th>
+                  <th>Baza oylik</th>
                   <th>Reja</th>
                   <th>Bajardi</th>
                   <th>Kelgan kun</th>
                   <th>Avans</th>
-                  <th>Hisoblangan oylik</th>
+                  <th>Hisoblangan</th>
                   <th>Qolgan</th>
                 </tr>
               </thead>
@@ -260,22 +331,21 @@
 
   <template id="itemTemplate">
     <div class="item-card">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-8">
-          <div class="item-title-wrap">
-            <div class="item-title item-name-view">Kategoriya</div>
-            <div class="item-sub small text-muted item-percent-view">0%</div>
-          </div>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-7">
+          <label class="form-label small">Kategoriya</label>
+          <div class="item-title item-name-view">Kategoriya</div>
         </div>
         <div class="col-md-3">
+          <label class="form-label small">Summa</label>
+          <input type="text" class="form-control form-control-sm item-amount-input money-like" placeholder="0">
+        </div>
+        <div class="col-md-1">
           <button type="button" class="btn btn-light btn-sm w-100 view-btn">Ko‘rish</button>
         </div>
         <div class="col-md-1">
           <button type="button" class="btn btn-outline-danger btn-sm w-100 remove-btn">×</button>
         </div>
-      </div>
-      <div class="amount-line mt-2">
-        Ushlanadi: <strong class="amount-view">0 so'm</strong>
       </div>
     </div>
   </template>
@@ -283,17 +353,61 @@
   <template id="settingTemplate">
     <div class="setting-card">
       <div class="row g-2 align-items-center">
-        <div class="col-md-6">
-          <input type="text" class="form-control form-control-sm setting-name" placeholder="Masalan: Soliq yoki Oylik">
-        </div>
-        <div class="col-md-3">
-          <input type="number" class="form-control form-control-sm setting-percent" placeholder="Foiz %" min="0" max="100" step="0.01">
+        <div class="col-md-10">
+          <input type="text" class="form-control form-control-sm setting-name" placeholder="Masalan: Arenda yoki Oylik">
         </div>
         <div class="col-md-2">
-          <div class="small text-muted">Foiz</div>
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 setting-remove-btn">O‘chirish</button>
         </div>
-        <div class="col-md-1">
-          <button type="button" class="btn btn-outline-danger btn-sm w-100 setting-remove-btn">×</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tariffSettingTemplate">
+    <div class="setting-card">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <input type="text" class="form-control form-control-sm tariff-name" placeholder="Tarif nomi">
+        </div>
+        <div class="col-md-5">
+          <input type="text" class="form-control form-control-sm tariff-price money-like" placeholder="0">
+        </div>
+        <div class="col-md-2">
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 tariff-remove-btn">O‘chirish</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="employeeSettingTemplate">
+    <div class="setting-card">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <input type="text" class="form-control form-control-sm es-name" placeholder="F.I.Sh.">
+        </div>
+        <div class="col-md-3">
+          <input type="text" class="form-control form-control-sm es-role" placeholder="Lavozimi">
+        </div>
+        <div class="col-md-3">
+          <input type="text" class="form-control form-control-sm es-salary money-like" placeholder="0">
+        </div>
+        <div class="col-md-2">
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 es-remove-btn">O‘chirish</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tariffSalesTemplate">
+    <div class="tariff-sale-card">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-8">
+          <label class="form-label small">Tarif</label>
+          <div class="form-control form-control-sm bg-light tariff-sale-name">Premium</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Sotuv soni</label>
+          <input type="text" class="form-control form-control-sm tariff-sale-count money-like" placeholder="0">
         </div>
       </div>
     </div>
@@ -304,43 +418,49 @@
       <div class="row g-2">
         <div class="col-md-3">
           <label class="form-label small">Hodim</label>
-          <input type="text" class="form-control form-control-sm emp-name" placeholder="Ismi">
+          <div class="form-control form-control-sm bg-light emp-name-view"></div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Lavozimi</label>
+          <div class="form-control form-control-sm bg-light emp-role-view"></div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Bazaviy oylik</label>
+          <div class="form-control form-control-sm bg-light emp-base-view"></div>
         </div>
         <div class="col-md-1 small-num-col">
           <label class="form-label small">Reja</label>
-          <input type="number" class="form-control form-control-sm small-num-input emp-plan" min="0" step="1" placeholder="20">
+          <input type="text" class="form-control form-control-sm small-num-input emp-plan money-like" placeholder="0">
         </div>
         <div class="col-md-1 small-num-col">
           <label class="form-label small">Bajardi</label>
-          <input type="number" class="form-control form-control-sm small-num-input emp-done" min="0" step="1" placeholder="12">
+          <input type="text" class="form-control form-control-sm small-num-input emp-done money-like" placeholder="0">
         </div>
         <div class="col-md-1 small-num-col">
           <label class="form-label small">Kelgan</label>
-          <input type="number" class="form-control form-control-sm small-num-input emp-days" min="0" max="26" step="1" placeholder="26">
+          <input type="text" class="form-control form-control-sm small-num-input emp-days money-like" placeholder="0">
         </div>
         <div class="col-md-2">
           <label class="form-label small">Avans</label>
-          <input type="number" class="form-control form-control-sm emp-advance" min="0" step="0.01" placeholder="0">
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small">Oyligi</label>
-          <div class="form-control form-control-sm bg-light emp-salary-view">0</div>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small">Qolgan</label>
-          <div class="form-control form-control-sm bg-light emp-remaining-view">0</div>
+          <input type="text" class="form-control form-control-sm emp-advance money-like" placeholder="0">
         </div>
       </div>
+
       <div class="row g-2 mt-2 align-items-center">
-        <div class="col-md-9">
+        <div class="col-md-8">
           <div class="employee-summary small text-muted">
-            <span>Kun koeff: <strong class="emp-ratio-view">0%</strong></span>
+            <span>Hisoblangan: <strong class="emp-salary-view">0 so'm</strong></span>
             <span class="mx-2">|</span>
-            <span>Vazifa bo‘yicha: <strong class="emp-tasksalary-view">0 so'm</strong></span>
+            <span>Qolgan: <strong class="emp-remaining-view">0 so'm</strong></span>
+            <span class="mx-2">|</span>
+            <span>1 vazifa narxi: <strong class="emp-tasksalary-view">0 so'm</strong></span>
           </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
           <button type="button" class="btn btn-outline-primary btn-sm w-100 emp-profile-btn">Profil</button>
+        </div>
+        <div class="col-md-2">
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 emp-remove-btn">O‘chirish</button>
         </div>
       </div>
     </div>

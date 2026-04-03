@@ -1,36 +1,40 @@
-﻿const STORAGE_KEY = "alishera-live-v1";
+﻿const STORAGE_KEY = "alishera-dashboard-stable-v1";
 
-const incomeInput = document.getElementById("incomeInput");
-const topIncomeInput = document.getElementById("topIncomeInput");
 const selectedDate = document.getElementById("selectedDate");
-const selectedMonth = document.getElementById("selectedMonth");
-const usdRateInput = document.getElementById("usdRateInput");
-
+const selectedPeriod = document.getElementById("selectedPeriod");
 const followersInput = document.getElementById("followersInput");
 const clicksInput = document.getElementById("clicksInput");
 const qualityLeadInput = document.getElementById("qualityLeadInput");
-const buyersInput = document.getElementById("buyersInput");
+const buyersView = document.getElementById("buyersView");
 const conversionView = document.getElementById("conversionView");
+const avgCheckView = document.getElementById("avgCheckView");
+const incomeViewTop = document.getElementById("incomeViewTop");
 
 const addItemBtn = document.getElementById("addItemBtn");
 const saveDayBtn = document.getElementById("saveDayBtn");
 const settingsBtn = document.getElementById("settingsBtn");
+const monitoringBtn = document.getElementById("monitoringBtn");
 const resetBtn = document.getElementById("resetBtn");
 
+const tariffSalesContainer = document.getElementById("tariffSalesContainer");
 const itemsContainer = document.getElementById("itemsContainer");
 const emptyState = document.getElementById("emptyState");
-
-const incomeView = document.getElementById("incomeView");
-const totalDeductionView = document.getElementById("totalDeductionView");
 const remainingView = document.getElementById("remainingView");
 
 const itemTemplate = document.getElementById("itemTemplate");
 const settingTemplate = document.getElementById("settingTemplate");
+const tariffSettingTemplate = document.getElementById("tariffSettingTemplate");
+const employeeSettingTemplate = document.getElementById("employeeSettingTemplate");
+const tariffSalesTemplate = document.getElementById("tariffSalesTemplate");
 const employeeTemplate = document.getElementById("employeeTemplate");
 
 const settingsList = document.getElementById("settingsList");
 const settingsEmpty = document.getElementById("settingsEmpty");
 const addCategoryInSettingsBtn = document.getElementById("addCategoryInSettingsBtn");
+const addTariffBtn = document.getElementById("addTariffBtn");
+const tariffSettingsList = document.getElementById("tariffSettingsList");
+const addEmployeeSettingBtn = document.getElementById("addEmployeeSettingBtn");
+const employeeSettingsList = document.getElementById("employeeSettingsList");
 
 const historyTitle = document.getElementById("historyTitle");
 const historyList = document.getElementById("historyList");
@@ -38,8 +42,8 @@ const historyList = document.getElementById("historyList");
 const salarySection = document.getElementById("salarySection");
 const salaryMonthView = document.getElementById("salaryMonthView");
 const salaryFundView = document.getElementById("salaryFundView");
-const totalDoneView = document.getElementById("totalDoneView");
 const taskPriceView = document.getElementById("taskPriceView");
+const employeeSelectForSalary = document.getElementById("employeeSelectForSalary");
 const addEmployeeBtn = document.getElementById("addEmployeeBtn");
 const vedomostBtn = document.getElementById("vedomostBtn");
 const employeeList = document.getElementById("employeeList");
@@ -52,14 +56,24 @@ const deleteEmployeeBtn = document.getElementById("deleteEmployeeBtn");
 
 const vedomostMonthView = document.getElementById("vedomostMonthView");
 const vedomostFundView = document.getElementById("vedomostFundView");
-const vedomostAdvanceView = document.getElementById("vedomostAdvanceView");
 const vedomostRemainingView = document.getElementById("vedomostRemainingView");
 const vedomostTableBody = document.getElementById("vedomostTableBody");
 const vedomostEmpty = document.getElementById("vedomostEmpty");
 const printVedomostBtn = document.getElementById("printVedomostBtn");
 const excelVedomostBtn = document.getElementById("excelVedomostBtn");
 
+const monitorDatePeriod = document.getElementById("monitorDatePeriod");
+const monitorConversion = document.getElementById("monitorConversion");
+const monitorAvgCheck = document.getElementById("monitorAvgCheck");
+const monitorIncome = document.getElementById("monitorIncome");
+const monitorPremiumValue = document.getElementById("monitorPremiumValue");
+const monitorVipValue = document.getElementById("monitorVipValue");
+const monitorPremiumBar = document.getElementById("monitorPremiumBar");
+const monitorVipBar = document.getElementById("monitorVipBar");
+const monitorBars = document.getElementById("monitorBars");
+
 const settingsModal = new bootstrap.Modal(document.getElementById("settingsModal"));
+const monitoringModal = new bootstrap.Modal(document.getElementById("monitoringModal"));
 const historyModal = new bootstrap.Modal(document.getElementById("historyModal"));
 const vedomostModal = new bootstrap.Modal(document.getElementById("vedomostModal"));
 const employeeProfileModal = new bootstrap.Modal(document.getElementById("employeeProfileModal"));
@@ -68,155 +82,290 @@ let activeSalaryCategoryId = null;
 let activeEmployeeId = null;
 
 const now = new Date();
-const currentMonthDefault = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
-const currentDateDefault = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+const currentDateDefault = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
 let state = {
-  month: currentMonthDefault,
   date: currentDateDefault,
-  income: 0,
-  usdRate: 12600,
+  period: "day",
   metrics: {
     followers: 0,
     clicks: 0,
-    qualityLead: 0,
-    buyers: 0,
-    topIncome: 0
+    qualityLead: 0
   },
-  items: []
+  tariffs: [
+    { id: uid(), name: "Premium", price: 2400000, soldCount: 0 },
+    { id: uid(), name: "VIP", price: 2900000, soldCount: 0 }
+  ],
+  items: [],
+  employeeSettings: []
 };
 
 function uid() {
   return Date.now().toString() + Math.random().toString(16).slice(2);
 }
+
 function num(v) {
   return Number(v) || 0;
 }
+
+function parseFormattedNumber(value) {
+  return num(String(value ?? "").replace(/[^\d]/g, ""));
+}
+
+function formatNumberSpaces(value) {
+  const n = Math.round(num(value));
+  if (!n) return "0";
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function formatPlainNumber(value) {
+  return formatNumberSpaces(value);
+}
+
 function formatMoney(value) {
-  const formatted = Math.round(num(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return formatted + " so'm";
+  return `${formatNumberSpaces(value)} so'm`;
 }
-function formatUsd(valueSom, usdRate) {
-  const rate = num(usdRate);
-  if (!rate) return "$ 0.00";
-  return "$ " + new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(num(valueSom) / rate);
+
+function formatPeriodLabel() {
+  const map = {
+    day: "Kunlik",
+    week: "Haftalik",
+    month: "Oylik"
+  };
+  return `${state.date || "-"} / ${map[state.period] || "-"}`;
 }
-function formatMonth(monthStr) {
-  if (!monthStr) return "-";
-  const [y, m] = monthStr.split("-");
-  return `${m}.${y}`;
-}
-function getConversion() {
-  const leads = num(state.metrics.qualityLead);
-  const buyers = num(state.metrics.buyers);
-  if (leads <= 0) return 0;
-  return (buyers / leads) * 100;
-}
+
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
+
 function loadState() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return;
   try {
     const parsed = JSON.parse(saved);
     state = {
-      month: parsed.month || currentMonthDefault,
       date: parsed.date || currentDateDefault,
-      income: num(parsed.income),
-      usdRate: num(parsed.usdRate) || 12600,
+      period: parsed.period || "day",
       metrics: {
         followers: num(parsed.metrics?.followers),
         clicks: num(parsed.metrics?.clicks),
-        qualityLead: num(parsed.metrics?.qualityLead),
-        buyers: num(parsed.metrics?.buyers),
-        topIncome: num(parsed.metrics?.topIncome || parsed.income)
+        qualityLead: num(parsed.metrics?.qualityLead)
       },
-      items: Array.isArray(parsed.items) ? parsed.items : []
+      tariffs: Array.isArray(parsed.tariffs) && parsed.tariffs.length
+        ? parsed.tariffs
+        : [
+            { id: uid(), name: "Premium", price: 2400000, soldCount: 0 },
+            { id: uid(), name: "VIP", price: 2900000, soldCount: 0 }
+          ],
+      items: Array.isArray(parsed.items) ? parsed.items : [],
+      employeeSettings: Array.isArray(parsed.employeeSettings) ? parsed.employeeSettings : []
     };
   } catch (e) {
     console.error(e);
   }
 }
+
 function ensureItemShape(item) {
   if (!Array.isArray(item.history)) item.history = [];
   if (!Array.isArray(item.employees)) item.employees = [];
   if (typeof item.name !== "string") item.name = "";
-  item.percent = num(item.percent);
+  item.amount = num(item.amount);
 }
+
+function ensureTariffShape(t) {
+  if (typeof t.name !== "string") t.name = "";
+  t.price = num(t.price);
+  t.soldCount = num(t.soldCount);
+}
+
+function ensureEmployeeSettingShape(e) {
+  if (typeof e.fullName !== "string") e.fullName = "";
+  if (typeof e.role !== "string") e.role = "";
+  e.salary = num(e.salary);
+}
+
 function ensureEmployeeShape(emp) {
   if (!Array.isArray(emp.history)) emp.history = [];
-  if (typeof emp.name !== "string") emp.name = "";
   emp.plan = num(emp.plan);
   emp.done = num(emp.done);
   emp.days = num(emp.days);
   emp.advance = num(emp.advance);
 }
-function syncIncomeFromTop() {
-  state.income = num(state.metrics.topIncome);
-  if (incomeInput) {
-    incomeInput.value = state.income ? String(Math.round(state.income)) : "";
-  }
+
+function getTariffRevenue(tariff) {
+  return num(tariff.price) * num(tariff.soldCount);
 }
-function syncTopFromIncome() {
-  state.metrics.topIncome = num(state.income);
+
+function getTotalRevenue() {
+  return state.tariffs.reduce((sum, t) => sum + getTariffRevenue(t), 0);
 }
-function calculateAmountByPercent(percent) {
-  return num(state.income) * num(percent) / 100;
+
+function getTotalSold() {
+  return state.tariffs.reduce((sum, t) => sum + num(t.soldCount), 0);
 }
-function getCurrentCategoryAmount(item) {
-  return calculateAmountByPercent(item.percent);
+
+function getAverageCheck() {
+  const totalSold = getTotalSold();
+  if (totalSold <= 0) return 0;
+  return getTotalRevenue() / totalSold;
 }
+
+function getConversion() {
+  const leads = num(state.metrics.qualityLead);
+  const buyers = getTotalSold();
+  if (leads <= 0) return 0;
+  return (buyers / leads) * 100;
+}
+
+function getTotalDeduction() {
+  return state.items.reduce((sum, item) => sum + num(item.amount), 0);
+}
+
+function getOverallRemaining() {
+  return getTotalRevenue() - getTotalDeduction();
+}
+
+function getEmployeeSettingById(id) {
+  return state.employeeSettings.find(e => e.id === id);
+}
+
 function getSalaryFund(item) {
-  return getCurrentCategoryAmount(item);
+  return num(item.amount);
 }
-function getTotalDone(item) {
-  return item.employees.reduce((sum, emp) => {
-    ensureEmployeeShape(emp);
-    return sum + num(emp.done);
-  }, 0);
-}
-function getTaskPrice(item) {
-  const fund = getSalaryFund(item);
-  const totalDone = getTotalDone(item);
-  if (fund <= 0 || totalDone <= 0) return 0;
-  return fund / totalDone;
-}
+
 function getDaysRatio(days) {
   const d = Math.max(0, Math.min(26, num(days)));
   return d / 26;
 }
+
+function getTaskPrice(item) {
+  if (!item || !Array.isArray(item.employees) || !item.employees.length) return 0;
+
+  const prices = item.employees
+    .map(emp => {
+      const setting = getEmployeeSettingById(emp.settingId) || { salary: 0 };
+      const plan = num(emp.plan);
+      const salary = num(setting.salary);
+      if (plan <= 0 || salary <= 0) return 0;
+      return salary / plan;
+    })
+    .filter(v => v > 0);
+
+  if (!prices.length) return 0;
+  return prices.reduce((a, b) => a + b, 0) / prices.length;
+}
+
 function calcEmployeeNumbers(item, emp) {
   ensureEmployeeShape(emp);
-  const taskPrice = getTaskPrice(item);
-  const taskSalaryRaw = num(emp.done) * taskPrice;
-  const ratio = getDaysRatio(emp.days);
-  const calculatedSalary = taskSalaryRaw * ratio;
-  const remaining = Math.max(calculatedSalary - num(emp.advance), 0);
-  return { taskPrice, ratio, taskSalaryRaw, calculatedSalary, remaining };
+  const setting = getEmployeeSettingById(emp.settingId) || { salary: 0 };
+
+  const salary = num(setting.salary);
+  const plan = num(emp.plan);
+  const done = num(emp.done);
+  const days = num(emp.days || 26);
+  const advance = num(emp.advance);
+  const ratio = getDaysRatio(days);
+
+  let oneTaskPrice = 0;
+  if (salary > 0 && plan > 0) {
+    oneTaskPrice = salary / plan;
+  }
+
+  const taskSalaryRaw = oneTaskPrice * done;
+  const calculatedBeforeAdvance = taskSalaryRaw * ratio;
+  const calculatedSalary = Math.max(calculatedBeforeAdvance, 0);
+  const remaining = Math.max(calculatedSalary - advance, 0);
+
+  return {
+    taskPrice: oneTaskPrice,
+    ratio,
+    taskSalaryRaw,
+    calculatedSalary,
+    remaining
+  };
 }
 
-function renderMetrics() {
-  followersInput.value = state.metrics.followers || "";
-  clicksInput.value = state.metrics.clicks || "";
-  qualityLeadInput.value = state.metrics.qualityLead || "";
-  buyersInput.value = state.metrics.buyers || "";
-  if (topIncomeInput) topIncomeInput.value = state.metrics.topIncome || "";
-  conversionView.textContent = getConversion().toFixed(2) + "%";
+function attachStableNumericInput(input, getValue, setValue, afterChange, mode = "plain") {
+  const paint = () => {
+    const v = getValue();
+    if (!v) {
+      input.value = "";
+      return;
+    }
+    input.value = mode === "money" ? formatMoney(v) : formatPlainNumber(v);
+  };
+
+  paint();
+
+  input.addEventListener("focus", () => {
+    input.dataset.typing = "1";
+    const v = getValue();
+    input.value = v ? String(v) : "";
+    requestAnimationFrame(() => {
+      try {
+        input.setSelectionRange(input.value.length, input.value.length);
+      } catch {}
+    });
+  });
+
+  input.addEventListener("input", e => {
+    const rawText = String(e.target.value || "").replace(/[^\d]/g, "");
+    const raw = rawText ? Number(rawText) : 0;
+    setValue(raw);
+    saveState();
+    if (afterChange) afterChange();
+  });
+
+  input.addEventListener("blur", () => {
+    input.dataset.typing = "0";
+    paint();
+  });
 }
 
-function renderSummary() {
-  const totalDeduction = state.items.reduce((sum, item) => {
-    ensureItemShape(item);
-    return sum + getCurrentCategoryAmount(item);
-  }, 0);
+function renderTop() {
+  selectedDate.value = state.date || "";
+  selectedPeriod.value = state.period || "day";
+  buyersView.textContent = formatPlainNumber(getTotalSold());
+  conversionView.textContent = `${getConversion().toFixed(2)}%`;
+  avgCheckView.textContent = formatMoney(getAverageCheck());
+  incomeViewTop.textContent = formatMoney(getTotalRevenue());
+  remainingView.textContent = formatMoney(getOverallRemaining());
+}
 
-  incomeView.textContent = formatMoney(state.income);
-  totalDeductionView.textContent = formatMoney(totalDeduction);
-  remainingView.textContent = formatMoney(num(state.income) - totalDeduction);
+function renderKpiInputs() {
+  if (document.activeElement !== followersInput && followersInput.dataset.typing !== "1") {
+    followersInput.value = state.metrics.followers ? formatPlainNumber(state.metrics.followers) : "";
+  }
+  if (document.activeElement !== clicksInput && clicksInput.dataset.typing !== "1") {
+    clicksInput.value = state.metrics.clicks ? formatPlainNumber(state.metrics.clicks) : "";
+  }
+  if (document.activeElement !== qualityLeadInput && qualityLeadInput.dataset.typing !== "1") {
+    qualityLeadInput.value = state.metrics.qualityLead ? formatPlainNumber(state.metrics.qualityLead) : "";
+  }
+}
+
+function renderTariffSales() {
+  tariffSalesContainer.innerHTML = "";
+  state.tariffs.forEach(tariff => {
+    ensureTariffShape(tariff);
+    const fragment = tariffSalesTemplate.content.cloneNode(true);
+    fragment.querySelector(".tariff-sale-name").textContent = tariff.name || "Tarif";
+    const countInput = fragment.querySelector(".tariff-sale-count");
+
+    attachStableNumericInput(
+      countInput,
+      () => tariff.soldCount,
+      v => { tariff.soldCount = v; },
+      () => {
+        renderTop();
+        renderMonitoring();
+      },
+      "plain"
+    );
+
+    tariffSalesContainer.appendChild(fragment);
+  });
 }
 
 function renderItems() {
@@ -225,20 +374,33 @@ function renderItems() {
 
   state.items.forEach(item => {
     ensureItemShape(item);
-
     const fragment = itemTemplate.content.cloneNode(true);
-    fragment.querySelector(".item-name-view").textContent = item.name || "Nomsiz kategoriya";
-    fragment.querySelector(".item-percent-view").textContent = num(item.percent) + "%";
-    fragment.querySelector(".amount-view").textContent = formatMoney(getCurrentCategoryAmount(item));
 
-    fragment.querySelector(".remove-btn").addEventListener("click", () => {
+    fragment.querySelector(".item-name-view").textContent = item.name || "Nomsiz kategoriya";
+
+    const amountInput = fragment.querySelector(".item-amount-input");
+    const removeBtn = fragment.querySelector(".remove-btn");
+    const viewBtn = fragment.querySelector(".view-btn");
+
+    attachStableNumericInput(
+      amountInput,
+      () => item.amount,
+      v => { item.amount = v; },
+      () => {
+        renderTop();
+        renderMonitoring();
+      },
+      "plain"
+    );
+
+    removeBtn.addEventListener("click", () => {
       state.items = state.items.filter(x => x.id !== item.id);
       saveState();
       fullRender();
       renderSettings();
     });
 
-    fragment.querySelector(".view-btn").addEventListener("click", () => openHistory(item.id));
+    viewBtn.addEventListener("click", () => openHistory(item.id));
     itemsContainer.appendChild(fragment);
   });
 }
@@ -249,29 +411,19 @@ function renderSettings() {
 
   state.items.forEach(item => {
     ensureItemShape(item);
-
     const fragment = settingTemplate.content.cloneNode(true);
     const nameInput = fragment.querySelector(".setting-name");
-    const percentInput = fragment.querySelector(".setting-percent");
+    const removeBtn = fragment.querySelector(".setting-remove-btn");
 
     nameInput.value = item.name || "";
-    percentInput.value = item.percent || "";
 
     nameInput.addEventListener("input", e => {
       item.name = e.target.value;
       saveState();
-      fullRender();
-      renderSettings();
+      renderItems();
     });
 
-    percentInput.addEventListener("input", e => {
-      item.percent = num(e.target.value);
-      saveState();
-      fullRender();
-      renderSettings();
-    });
-
-    fragment.querySelector(".setting-remove-btn").addEventListener("click", () => {
+    removeBtn.addEventListener("click", () => {
       state.items = state.items.filter(x => x.id !== item.id);
       saveState();
       fullRender();
@@ -280,96 +432,193 @@ function renderSettings() {
 
     settingsList.appendChild(fragment);
   });
+
+  renderTariffSettings();
+  renderEmployeeSettings();
+  renderEmployeeSelect();
+}
+
+function renderTariffSettings() {
+  tariffSettingsList.innerHTML = "";
+  state.tariffs.forEach(tariff => {
+    ensureTariffShape(tariff);
+    const fragment = tariffSettingTemplate.content.cloneNode(true);
+    const nameInput = fragment.querySelector(".tariff-name");
+    const priceInput = fragment.querySelector(".tariff-price");
+    const removeBtn = fragment.querySelector(".tariff-remove-btn");
+
+    nameInput.value = tariff.name || "";
+
+    nameInput.addEventListener("input", e => {
+      tariff.name = e.target.value;
+      saveState();
+      renderTariffSales();
+      renderMonitoring();
+    });
+
+    attachStableNumericInput(
+      priceInput,
+      () => tariff.price,
+      v => { tariff.price = v; },
+      () => {
+        fullRender();
+      },
+      "money"
+    );
+
+    removeBtn.addEventListener("click", () => {
+      state.tariffs = state.tariffs.filter(x => x.id !== tariff.id);
+      saveState();
+      fullRender();
+      renderSettings();
+    });
+
+    tariffSettingsList.appendChild(fragment);
+  });
+}
+
+function renderEmployeeSettings() {
+  employeeSettingsList.innerHTML = "";
+  state.employeeSettings.forEach(emp => {
+    ensureEmployeeSettingShape(emp);
+    const fragment = employeeSettingTemplate.content.cloneNode(true);
+    const nameInput = fragment.querySelector(".es-name");
+    const roleInput = fragment.querySelector(".es-role");
+    const salaryInput = fragment.querySelector(".es-salary");
+    const removeBtn = fragment.querySelector(".es-remove-btn");
+
+    nameInput.value = emp.fullName || "";
+    roleInput.value = emp.role || "";
+
+    nameInput.addEventListener("input", e => {
+      emp.fullName = e.target.value;
+      saveState();
+      renderEmployeeSelect();
+      renderEmployees();
+    });
+
+    roleInput.addEventListener("input", e => {
+      emp.role = e.target.value;
+      saveState();
+      renderEmployeeSelect();
+      renderEmployees();
+    });
+
+    attachStableNumericInput(
+      salaryInput,
+      () => emp.salary,
+      v => { emp.salary = v; },
+      () => {
+        renderEmployees();
+        renderSalaryStats();
+      },
+      "money"
+    );
+
+    removeBtn.addEventListener("click", () => {
+      state.employeeSettings = state.employeeSettings.filter(x => x.id !== emp.id);
+      state.items.forEach(item => {
+        item.employees = item.employees.filter(x => x.settingId !== emp.id);
+      });
+      saveState();
+      fullRender();
+      renderSettings();
+    });
+
+    employeeSettingsList.appendChild(fragment);
+  });
+}
+
+function renderEmployeeSelect() {
+  employeeSelectForSalary.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Hodim tanlang";
+  employeeSelectForSalary.appendChild(placeholder);
+
+  state.employeeSettings.forEach(emp => {
+    const option = document.createElement("option");
+    option.value = emp.id;
+    option.textContent = `${emp.fullName || "Nomsiz"}${emp.role ? " - " + emp.role : ""}`;
+    employeeSelectForSalary.appendChild(option);
+  });
 }
 
 function addCategory() {
   state.items.push({
     id: uid(),
     name: "",
-    percent: 0,
-    history: [],
-    employees: []
-  });
-  saveState();
-  fullRender();
-}
-
-function addCategoryFromSettings() {
-  state.items.push({
-    id: uid(),
-    name: "",
-    percent: 0,
+    amount: 0,
     history: [],
     employees: []
   });
   saveState();
   fullRender();
   renderSettings();
+}
 
-  setTimeout(() => {
-    const lastNameInput = document.querySelector("#settingsList .setting-card:last-child .setting-name");
-    if (lastNameInput) lastNameInput.focus();
-  }, 0);
+function addTariff() {
+  state.tariffs.push({
+    id: uid(),
+    name: "",
+    price: 0,
+    soldCount: 0
+  });
+  saveState();
+  fullRender();
+  renderSettings();
+}
+
+function addEmployeeSetting() {
+  state.employeeSettings.push({
+    id: uid(),
+    fullName: "",
+    role: "",
+    salary: 0
+  });
+  saveState();
+  renderSettings();
 }
 
 function saveEmployeeHistory(item) {
-  const taskPrice = getTaskPrice(item);
-
   item.employees.forEach(emp => {
-    ensureEmployeeShape(emp);
     const calc = calcEmployeeNumbers(item, emp);
-
     const record = {
-      month: state.month,
       date: state.date,
+      period: state.period,
       plan: num(emp.plan),
       done: num(emp.done),
       days: num(emp.days),
       advance: num(emp.advance),
-      taskPrice: taskPrice,
+      taskPrice: calc.taskPrice,
       salary: calc.calculatedSalary,
       remaining: calc.remaining
     };
-
-    const idx = emp.history.findIndex(x => x.date === state.date && x.month === state.month);
+    const idx = emp.history.findIndex(x => x.date === state.date && x.period === state.period);
     if (idx >= 0) emp.history[idx] = record;
     else emp.history.push(record);
   });
 }
 
 function saveDayRecord() {
-  if (!state.month) {
-    alert("Avval oyni tanlang.");
-    return;
-  }
   if (!state.date) {
     alert("Avval sanani tanlang.");
     return;
   }
-  if (!(num(state.income) > 0)) {
-    alert("Avval tushum summasini kiriting.");
-    return;
-  }
-  if (!state.items.length) {
-    alert("Kamida bitta kategoriya qo'shing.");
+  if (!(getTotalRevenue() > 0)) {
+    alert("Avval tariflar bo'yicha tushumni kiriting.");
     return;
   }
 
   state.items.forEach(item => {
-    ensureItemShape(item);
-    const amount = getCurrentCategoryAmount(item);
-
     const record = {
-      month: state.month,
       date: state.date,
-      income: num(state.income),
-      percent: num(item.percent),
-      amount: amount,
-      usdRate: num(state.usdRate),
-      amountUsd: num(state.usdRate) > 0 ? amount / num(state.usdRate) : 0
+      period: state.period,
+      income: getTotalRevenue(),
+      amount: num(item.amount)
     };
 
-    const existingIndex = item.history.findIndex(x => x.date === state.date && x.month === state.month);
+    const existingIndex = item.history.findIndex(x => x.date === state.date && x.period === state.period);
     if (existingIndex >= 0) item.history[existingIndex] = record;
     else item.history.push(record);
 
@@ -384,10 +633,7 @@ function saveDayRecord() {
 }
 
 function renderCategoryHistory(item) {
-  const history = [...item.history]
-    .filter(h => !state.month || h.month === state.month)
-    .sort((a,b) => (b.date || "").localeCompare(a.date || ""));
-
+  const history = [...item.history].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (!history.length) {
     historyList.innerHTML = '<div class="text-muted">Hozircha tarix yo‘q.</div>';
     return;
@@ -395,9 +641,8 @@ function renderCategoryHistory(item) {
 
   historyList.innerHTML = history.map(entry => `
     <div class="history-entry">
-      <div class="history-date">Oy: ${formatMonth(entry.month)} | Sana: ${entry.date}</div>
+      <div class="history-date">Sana: ${entry.date} | Period: ${entry.period}</div>
       <div>Summa: <strong>${formatMoney(entry.amount)}</strong></div>
-      <div>Dollar: <strong>${formatUsd(entry.amount, entry.usdRate)}</strong></div>
     </div>
   `).join("");
 }
@@ -406,14 +651,14 @@ function openHistory(itemId) {
   const item = state.items.find(x => x.id === itemId);
   if (!item) return;
 
-  ensureItemShape(item);
-  historyTitle.textContent = (item.name || "Kategoriya") + " - Ko‘rish";
+  historyTitle.textContent = `${item.name || "Kategoriya"} - Ko‘rish`;
   renderCategoryHistory(item);
 
   if ((item.name || "").trim().toLowerCase() === "oylik") {
     activeSalaryCategoryId = item.id;
     salarySection.classList.remove("d-none");
     renderSalaryStats();
+    renderEmployeeSelect();
     renderEmployees();
   } else {
     activeSalaryCategoryId = null;
@@ -426,10 +671,7 @@ function openHistory(itemId) {
 
 function getActiveSalaryCategory() {
   if (!activeSalaryCategoryId) return null;
-  const item = state.items.find(x => x.id === activeSalaryCategoryId);
-  if (!item) return null;
-  ensureItemShape(item);
-  return item;
+  return state.items.find(x => x.id === activeSalaryCategoryId) || null;
 }
 
 function renderSalaryStats() {
@@ -437,75 +679,94 @@ function renderSalaryStats() {
   if (!item) {
     salaryMonthView.textContent = "-";
     salaryFundView.textContent = "0 so'm";
-    totalDoneView.textContent = "0";
     taskPriceView.textContent = "0 so'm";
     return;
   }
 
-  salaryMonthView.textContent = formatMonth(state.month);
+  salaryMonthView.textContent = formatPeriodLabel();
   salaryFundView.textContent = formatMoney(getSalaryFund(item));
-  totalDoneView.textContent = new Intl.NumberFormat("uz-UZ").format(getTotalDone(item));
   taskPriceView.textContent = formatMoney(getTaskPrice(item));
 }
 
 function createEmployeeCard(emp, item) {
   ensureEmployeeShape(emp);
+  const setting = getEmployeeSettingById(emp.settingId) || { fullName: "", role: "", salary: 0 };
 
   const fragment = employeeTemplate.content.cloneNode(true);
   const wrapper = fragment.firstElementChild;
 
-  const nameInput = fragment.querySelector(".emp-name");
+  const nameView = fragment.querySelector(".emp-name-view");
+  const roleView = fragment.querySelector(".emp-role-view");
+  const baseView = fragment.querySelector(".emp-base-view");
   const planInput = fragment.querySelector(".emp-plan");
   const doneInput = fragment.querySelector(".emp-done");
   const daysInput = fragment.querySelector(".emp-days");
   const advanceInput = fragment.querySelector(".emp-advance");
   const salaryView = fragment.querySelector(".emp-salary-view");
   const remainingView = fragment.querySelector(".emp-remaining-view");
-  const ratioView = fragment.querySelector(".emp-ratio-view");
   const taskSalaryView = fragment.querySelector(".emp-tasksalary-view");
   const profileBtn = fragment.querySelector(".emp-profile-btn");
+  const removeBtn = fragment.querySelector(".emp-remove-btn");
 
-  nameInput.value = emp.name || "";
-  planInput.value = emp.plan || "";
-  doneInput.value = emp.done || "";
-  daysInput.value = emp.days || "";
-  advanceInput.value = emp.advance || "";
+  nameView.textContent = setting.fullName || "";
+  roleView.textContent = setting.role || "";
+  baseView.textContent = formatMoney(setting.salary || 0);
 
   const draw = () => {
     const calc = calcEmployeeNumbers(item, emp);
     salaryView.textContent = formatMoney(calc.calculatedSalary);
     remainingView.textContent = formatMoney(calc.remaining);
-    ratioView.textContent = Math.round(calc.ratio * 100) + "%";
-    taskSalaryView.textContent = formatMoney(calc.taskSalaryRaw);
+    taskSalaryView.textContent = formatMoney(calc.taskPrice);
   };
-  draw();
 
-  nameInput.addEventListener("input", e => {
-    emp.name = e.target.value;
+  attachStableNumericInput(
+    planInput,
+    () => emp.plan,
+    v => { emp.plan = v; },
+    () => {},
+    "plain"
+  );
+
+  attachStableNumericInput(
+    doneInput,
+    () => emp.done,
+    v => { emp.done = v; },
+    () => {
+      renderSalaryStats();
+      drawAllEmployeeCards();
+    },
+    "plain"
+  );
+
+  attachStableNumericInput(
+    daysInput,
+    () => emp.days,
+    v => { emp.days = v; },
+    () => {
+      draw();
+    },
+    "plain"
+  );
+
+  attachStableNumericInput(
+    advanceInput,
+    () => emp.advance,
+    v => { emp.advance = v; },
+    () => {
+      draw();
+    },
+    "money"
+  );
+
+  profileBtn.addEventListener("click", () => openEmployeeProfile(emp.settingId));
+  removeBtn.addEventListener("click", () => {
+    item.employees = item.employees.filter(x => x.settingId !== emp.settingId);
     saveState();
-  });
-  planInput.addEventListener("input", e => {
-    emp.plan = num(e.target.value);
-    saveState();
-  });
-  doneInput.addEventListener("input", e => {
-    emp.done = num(e.target.value);
-    saveState();
+    renderEmployees();
     renderSalaryStats();
-    drawAllEmployeeCards();
   });
-  daysInput.addEventListener("input", e => {
-    emp.days = num(e.target.value);
-    saveState();
-    draw();
-  });
-  advanceInput.addEventListener("input", e => {
-    emp.advance = num(e.target.value);
-    saveState();
-    draw();
-  });
-  profileBtn.addEventListener("click", () => openEmployeeProfile(emp.id));
 
+  draw();
   wrapper._drawCard = draw;
   return fragment;
 }
@@ -515,9 +776,7 @@ function drawAllEmployeeCards() {
     if (typeof card._drawCard === "function") card._drawCard();
   });
 }
-function refreshEmployeeComputedViews() {
-  drawAllEmployeeCards();
-}
+
 function renderEmployees() {
   const item = getActiveSalaryCategory();
   if (!item) {
@@ -525,65 +784,77 @@ function renderEmployees() {
     employeeEmpty.style.display = "block";
     return;
   }
+
   employeeList.innerHTML = "";
   employeeEmpty.style.display = item.employees.length ? "none" : "block";
   item.employees.forEach(emp => employeeList.appendChild(createEmployeeCard(emp, item)));
 }
-function addEmployee() {
+
+function addEmployeeToSalary() {
   const item = getActiveSalaryCategory();
   if (!item) return;
 
+  const selectedId = employeeSelectForSalary.value;
+  if (!selectedId) {
+    alert("Avval hodim tanlang.");
+    return;
+  }
+
+  const exists = item.employees.some(x => x.settingId === selectedId);
+  if (exists) {
+    alert("Bu hodim allaqachon qo'shilgan.");
+    return;
+  }
+
   item.employees.push({
-    id: uid(),
-    name: "",
+    settingId: selectedId,
     plan: 0,
     done: 0,
     days: 26,
     advance: 0,
     history: []
   });
+
   saveState();
-  renderSalaryStats();
   renderEmployees();
+  renderSalaryStats();
 }
-function getEmployeeById(item, employeeId) {
-  return item.employees.find(e => e.id === employeeId);
-}
-function openEmployeeProfile(employeeId) {
+
+function openEmployeeProfile(settingId) {
   const item = getActiveSalaryCategory();
   if (!item) return;
-  const emp = getEmployeeById(item, employeeId);
-  if (!emp) return;
 
-  activeEmployeeId = employeeId;
-  ensureEmployeeShape(emp);
+  const emp = item.employees.find(x => x.settingId === settingId);
+  const setting = getEmployeeSettingById(settingId);
+  if (!emp || !setting) return;
 
+  activeEmployeeId = settingId;
   const calc = calcEmployeeNumbers(item, emp);
-  employeeProfileTitle.textContent = (emp.name || "Hodim") + " - Profil";
+
+  employeeProfileTitle.textContent = `${setting.fullName || "Hodim"} - Profil`;
   employeeProfileSummary.innerHTML = `
     <div class="profile-card">
-      <div><strong>Oy:</strong> ${formatMonth(state.month)}</div>
-      <div><strong>Reja:</strong> ${num(emp.plan)}</div>
-      <div><strong>Bajardi:</strong> ${num(emp.done)}</div>
-      <div><strong>Kelgan kun:</strong> ${num(emp.days)}</div>
+      <div><strong>Lavozimi:</strong> ${setting.role || ""}</div>
+      <div><strong>Bazaviy oyligi:</strong> ${formatMoney(setting.salary || 0)}</div>
+      <div><strong>Reja:</strong> ${formatPlainNumber(emp.plan)}</div>
+      <div><strong>Bajardi:</strong> ${formatPlainNumber(emp.done)}</div>
+      <div><strong>Kelgan kun:</strong> ${formatPlainNumber(emp.days)}</div>
       <div><strong>Avans:</strong> ${formatMoney(emp.advance)}</div>
-      <div><strong>Hozirgi oyligi:</strong> ${formatMoney(calc.calculatedSalary)}</div>
+      <div><strong>Hisoblangan oyligi:</strong> ${formatMoney(calc.calculatedSalary)}</div>
       <div><strong>Qolgan:</strong> ${formatMoney(calc.remaining)}</div>
     </div>
   `;
 
-  const history = [...emp.history]
-    .filter(h => !state.month || h.month === state.month)
-    .sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+  const history = [...emp.history].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (!history.length) {
     employeeProfileHistory.innerHTML = '<div class="text-muted">Hozircha tarix yo‘q.</div>';
   } else {
     employeeProfileHistory.innerHTML = history.map(row => `
       <div class="history-entry">
-        <div class="history-date">Oy: ${formatMonth(row.month)} | Sana: ${row.date}</div>
-        <div>Reja: <strong>${num(row.plan)}</strong></div>
-        <div>Bajardi: <strong>${num(row.done)}</strong></div>
-        <div>Kelgan kun: <strong>${num(row.days)}</strong></div>
+        <div class="history-date">Sana: ${row.date} | Period: ${row.period}</div>
+        <div>Reja: <strong>${formatPlainNumber(row.plan)}</strong></div>
+        <div>Bajardi: <strong>${formatPlainNumber(row.done)}</strong></div>
+        <div>Kelgan kun: <strong>${formatPlainNumber(row.days)}</strong></div>
         <div>1 vazifa narxi: <strong>${formatMoney(row.taskPrice)}</strong></div>
         <div>Oyligi: <strong>${formatMoney(row.salary)}</strong></div>
         <div>Avans: <strong>${formatMoney(row.advance)}</strong></div>
@@ -591,22 +862,22 @@ function openEmployeeProfile(employeeId) {
       </div>
     `).join("");
   }
+
   employeeProfileModal.show();
 }
+
 function deleteActiveEmployee() {
   const item = getActiveSalaryCategory();
   if (!item || !activeEmployeeId) return;
-  const emp = getEmployeeById(item, activeEmployeeId);
-  if (!emp) return;
-  if (!confirm(`${emp.name || "Hodim"} ni o‘chiramizmi?`)) return;
 
-  item.employees = item.employees.filter(e => e.id !== activeEmployeeId);
+  item.employees = item.employees.filter(x => x.settingId !== activeEmployeeId);
   saveState();
   activeEmployeeId = null;
   employeeProfileModal.hide();
-  renderSalaryStats();
   renderEmployees();
+  renderSalaryStats();
 }
+
 function openVedomost() {
   const item = getActiveSalaryCategory();
   if (!item) return;
@@ -614,21 +885,21 @@ function openVedomost() {
   vedomostTableBody.innerHTML = "";
   vedomostEmpty.style.display = item.employees.length ? "none" : "block";
 
-  let totalAdvance = 0;
   let totalRemaining = 0;
   item.employees.forEach((emp, index) => {
-    ensureEmployeeShape(emp);
+    const setting = getEmployeeSettingById(emp.settingId) || { fullName: "", role: "", salary: 0 };
     const calc = calcEmployeeNumbers(item, emp);
-    totalAdvance += num(emp.advance);
     totalRemaining += calc.remaining;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${index + 1}</td>
-      <td>${emp.name || ""}</td>
-      <td>${num(emp.plan)}</td>
-      <td>${num(emp.done)}</td>
-      <td>${num(emp.days)}</td>
+      <td>${setting.fullName || ""}</td>
+      <td>${setting.role || ""}</td>
+      <td>${formatMoney(setting.salary || 0)}</td>
+      <td>${formatPlainNumber(emp.plan)}</td>
+      <td>${formatPlainNumber(emp.done)}</td>
+      <td>${formatPlainNumber(emp.days)}</td>
       <td>${formatMoney(emp.advance)}</td>
       <td>${formatMoney(calc.calculatedSalary)}</td>
       <td>${formatMoney(calc.remaining)}</td>
@@ -636,21 +907,25 @@ function openVedomost() {
     vedomostTableBody.appendChild(tr);
   });
 
-  vedomostMonthView.textContent = formatMonth(state.month);
+  vedomostMonthView.textContent = formatPeriodLabel();
   vedomostFundView.textContent = formatMoney(getSalaryFund(item));
-  vedomostAdvanceView.textContent = formatMoney(totalAdvance);
   vedomostRemainingView.textContent = formatMoney(totalRemaining);
   vedomostModal.show();
 }
+
 function exportVedomostToCsv() {
   const item = getActiveSalaryCategory();
   if (!item) return;
-  const rows = [["Oy","Hodim","Reja","Bajardi","Kelgan kun","Avans","Hisoblangan oylik","Qolgan"]];
+
+  const rows = [["Period","Hodim","Lavozim","Baza oylik","Reja","Bajardi","Kelgan kun","Avans","Hisoblangan oylik","Qolgan"]];
   item.employees.forEach(emp => {
+    const setting = getEmployeeSettingById(emp.settingId) || { fullName: "", role: "", salary: 0 };
     const calc = calcEmployeeNumbers(item, emp);
     rows.push([
-      formatMonth(state.month),
-      emp.name || "",
+      formatPeriodLabel(),
+      setting.fullName || "",
+      setting.role || "",
+      Math.round(num(setting.salary)),
       num(emp.plan),
       num(emp.done),
       num(emp.days),
@@ -671,20 +946,24 @@ function exportVedomostToCsv() {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 function printVedomost() {
   const item = getActiveSalaryCategory();
   if (!item) return;
 
   let rows = "";
   item.employees.forEach((emp, index) => {
+    const setting = getEmployeeSettingById(emp.settingId) || { fullName: "", role: "", salary: 0 };
     const calc = calcEmployeeNumbers(item, emp);
     rows += `
       <tr>
         <td>${index + 1}</td>
-        <td>${emp.name || ""}</td>
-        <td>${num(emp.plan)}</td>
-        <td>${num(emp.done)}</td>
-        <td>${num(emp.days)}</td>
+        <td>${setting.fullName || ""}</td>
+        <td>${setting.role || ""}</td>
+        <td>${formatMoney(setting.salary || 0)}</td>
+        <td>${formatPlainNumber(emp.plan)}</td>
+        <td>${formatPlainNumber(emp.done)}</td>
+        <td>${formatPlainNumber(emp.days)}</td>
         <td>${formatMoney(emp.advance)}</td>
         <td>${formatMoney(calc.calculatedSalary)}</td>
         <td>${formatMoney(calc.remaining)}</td>
@@ -708,13 +987,15 @@ function printVedomost() {
       </head>
       <body>
         <h2>Vedomost</h2>
-        <p>Oy: ${formatMonth(state.month)}</p>
+        <p>Period: ${formatPeriodLabel()}</p>
         <p>Oylik fondi: ${formatMoney(getSalaryFund(item))}</p>
         <table>
           <thead>
             <tr>
               <th>#</th>
               <th>Hodim</th>
+              <th>Lavozim</th>
+              <th>Baza oylik</th>
               <th>Reja</th>
               <th>Bajardi</th>
               <th>Kelgan kun</th>
@@ -733,80 +1014,114 @@ function printVedomost() {
   printWindow.print();
 }
 
+function renderMonitoring() {
+  const totalRevenue = getTotalRevenue();
+  const premium = state.tariffs.find(t => (t.name || "").trim().toLowerCase() === "premium");
+  const vip = state.tariffs.find(t => (t.name || "").trim().toLowerCase() === "vip");
+  const premiumRevenue = premium ? getTariffRevenue(premium) : 0;
+  const vipRevenue = vip ? getTariffRevenue(vip) : 0;
+
+  monitorDatePeriod.textContent = formatPeriodLabel();
+  monitorConversion.textContent = `${getConversion().toFixed(2)}%`;
+  monitorAvgCheck.textContent = formatMoney(getAverageCheck());
+  monitorIncome.textContent = formatMoney(totalRevenue);
+  monitorPremiumValue.textContent = formatMoney(premiumRevenue);
+  monitorVipValue.textContent = formatMoney(vipRevenue);
+
+  const maxTariff = Math.max(premiumRevenue, vipRevenue, 1);
+  monitorPremiumBar.style.width = `${(premiumRevenue / maxTariff) * 100}%`;
+  monitorVipBar.style.width = `${(vipRevenue / maxTariff) * 100}%`;
+
+  const metrics = [
+    { label: "Konversiya %", value: getConversion(), max: 100, kind: "percent" },
+    { label: "O‘rtacha chek", value: getAverageCheck(), max: Math.max(getAverageCheck(), totalRevenue, 1), kind: "money" },
+    { label: "Tushum", value: totalRevenue, max: Math.max(totalRevenue, 1), kind: "money" },
+    { label: "Premium tushum", value: premiumRevenue, max: Math.max(totalRevenue, 1), kind: "money" },
+    { label: "VIP tushum", value: vipRevenue, max: Math.max(totalRevenue, 1), kind: "money" }
+  ];
+
+  monitorBars.innerHTML = metrics.map(m => {
+    const width = m.max > 0 ? (m.value / m.max) * 100 : 0;
+    const display = m.kind === "percent" ? `${m.value.toFixed(2)}%` : formatMoney(m.value);
+    return `
+      <div class="monitor-bar-row">
+        <div>${m.label}</div>
+        <div class="monitor-track"><div class="monitor-fill" style="width:${width}%"></div></div>
+        <div><strong>${display}</strong></div>
+      </div>
+    `;
+  }).join("");
+}
+
 function fullRender() {
-  renderMetrics();
-  renderSummary();
+  renderTop();
+  renderKpiInputs();
+  renderTariffSales();
   renderItems();
   renderSalaryStats();
+  renderMonitoring();
 }
 
 function render() {
-  selectedMonth.value = state.month || "";
-  selectedDate.value = state.date || "";
-  incomeInput.value = state.income || "";
-  usdRateInput.value = state.usdRate || "";
-  if (topIncomeInput) topIncomeInput.value = state.metrics.topIncome || "";
   fullRender();
 }
 
-followersInput.addEventListener("input", e => {
-  state.metrics.followers = num(e.target.value);
-  saveState();
-});
-clicksInput.addEventListener("input", e => {
-  state.metrics.clicks = num(e.target.value);
-  saveState();
-});
-qualityLeadInput.addEventListener("input", e => {
-  state.metrics.qualityLead = num(e.target.value);
-  saveState();
-  renderMetrics();
-});
-buyersInput.addEventListener("input", e => {
-  state.metrics.buyers = num(e.target.value);
-  saveState();
-  renderMetrics();
-});
-
-topIncomeInput.addEventListener("input", e => {
-  state.metrics.topIncome = num(e.target.value);
-  syncIncomeFromTop();
-  saveState();
-  fullRender();
-});
-
-incomeInput.addEventListener("input", e => {
-  state.income = num(e.target.value);
-  syncTopFromIncome();
-  saveState();
-  fullRender();
-});
-
-usdRateInput.addEventListener("input", e => {
-  state.usdRate = num(e.target.value);
-  saveState();
-});
 selectedDate.addEventListener("change", e => {
   state.date = e.target.value;
   saveState();
-});
-selectedMonth.addEventListener("change", e => {
-  state.month = e.target.value;
-  saveState();
-  renderSalaryStats();
+  fullRender();
 });
 
+selectedPeriod.addEventListener("change", e => {
+  state.period = e.target.value;
+  saveState();
+  fullRender();
+});
+
+attachStableNumericInput(
+  followersInput,
+  () => state.metrics.followers,
+  v => { state.metrics.followers = v; },
+  () => {},
+  "plain"
+);
+
+attachStableNumericInput(
+  clicksInput,
+  () => state.metrics.clicks,
+  v => { state.metrics.clicks = v; },
+  () => {},
+  "plain"
+);
+
+attachStableNumericInput(
+  qualityLeadInput,
+  () => state.metrics.qualityLead,
+  v => { state.metrics.qualityLead = v; },
+  () => {
+    renderTop();
+    renderMonitoring();
+  },
+  "plain"
+);
+
 addItemBtn.addEventListener("click", addCategory);
-addCategoryInSettingsBtn.addEventListener("click", addCategoryFromSettings);
+addCategoryInSettingsBtn.addEventListener("click", addCategory);
+addTariffBtn.addEventListener("click", addTariff);
+addEmployeeSettingBtn.addEventListener("click", addEmployeeSetting);
+addEmployeeBtn.addEventListener("click", addEmployeeToSalary);
 saveDayBtn.addEventListener("click", saveDayRecord);
 
 settingsBtn.addEventListener("click", () => {
   renderSettings();
   settingsModal.show();
-  setTimeout(() => renderSettings(), 0);
 });
 
-addEmployeeBtn.addEventListener("click", addEmployee);
+monitoringBtn.addEventListener("click", () => {
+  renderMonitoring();
+  monitoringModal.show();
+});
+
 vedomostBtn.addEventListener("click", openVedomost);
 deleteEmployeeBtn.addEventListener("click", deleteActiveEmployee);
 printVedomostBtn.addEventListener("click", printVedomost);
@@ -814,21 +1129,24 @@ excelVedomostBtn.addEventListener("click", exportVedomostToCsv);
 
 resetBtn.addEventListener("click", () => {
   if (!confirm("Hamma ma'lumotlarni tozalaymizmi?")) return;
+
   localStorage.removeItem(STORAGE_KEY);
   state = {
-    month: currentMonthDefault,
     date: currentDateDefault,
-    income: 0,
-    usdRate: 12600,
+    period: "day",
     metrics: {
       followers: 0,
       clicks: 0,
-      qualityLead: 0,
-      buyers: 0,
-      topIncome: 0
+      qualityLead: 0
     },
-    items: []
+    tariffs: [
+      { id: uid(), name: "Premium", price: 2400000, soldCount: 0 },
+      { id: uid(), name: "VIP", price: 2900000, soldCount: 0 }
+    ],
+    items: [],
+    employeeSettings: []
   };
+
   activeSalaryCategoryId = null;
   activeEmployeeId = null;
   render();
@@ -839,8 +1157,7 @@ resetBtn.addEventListener("click", () => {
 
 loadState();
 state.items.forEach(ensureItemShape);
-if (!state.metrics.topIncome) state.metrics.topIncome = state.income;
-syncIncomeFromTop();
+state.tariffs.forEach(ensureTariffShape);
+state.employeeSettings.forEach(ensureEmployeeSettingShape);
 render();
 renderSettings();
-
